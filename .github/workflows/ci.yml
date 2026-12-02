@@ -11,7 +11,7 @@ jobs:
     name: CI
     # Reusable workflows must be called at the JOB level (no runs-on/steps);
     # a step-level `uses` of a workflow_call workflow is rejected by GitHub.
-    uses: victron-venus/venus-os-ci-toolkit/.github/workflows/python-ci.yml@9a6d6278e8df2548590499504364a97a2156d7fd # main
+    uses: victron-venus/venus-os-ci-toolkit/.github/workflows/python-ci.yml@1e30b8c8224d1acff43c9295f87143173bbef1c1 # main
     with:
       use-uv-lock: true
       dependency-extras: "dev"
