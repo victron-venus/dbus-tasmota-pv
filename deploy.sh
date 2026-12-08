@@ -72,6 +72,6 @@ echo "$SEPARATOR"
 echo ""
 echo "The service is now running and will auto-start on reboot."
 echo ""
-echo "To view error log:"
+echo "To view error log:" >&2
 echo "  ssh $SSH_HOST 'tail -f /var/log/dbus-tasmota-pv/current'"
 echo ""
