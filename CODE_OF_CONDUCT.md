@@ -39,3 +39,7 @@ appropriate to the circumstances.
 This Code of Conduct is adapted from the [Contributor Covenant](https://www.contributor-covenant.org),
 version 2.0, available at
 https://www.contributor-covenant.org/version/2/0/code_of_conduct.html.
+
+## Reporting route and responsibility
+
+Send confidential conduct reports to [alvit.work@gmail.com](mailto:alvit.work@gmail.com). Do not post private incident details or personal information in public issues or discussions. The primary maintainer identified in [GOVERNANCE.md](GOVERNANCE.md) handles reports. Maintainers may remove abusive content or restrict participation proportionately and should explain decisions when privacy permits. A reporter may request reconsideration with new evidence. There is currently no independent moderator or appeals panel.

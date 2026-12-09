@@ -1,38 +1,27 @@
-# Security Policy
+# Security policy
 
-## Supported Versions
+## Reporting a vulnerability
 
-| Version | Supported          |
-| ------- | ------------------ |
-| 1.2.x   | :white_check_mark: |
-| < 1.2   | :x:                |
+Send vulnerability details privately using [GitHub's Report a vulnerability form](https://github.com/victron-venus/dbus-tasmota-pv/security/advisories/new). Include the affected commit or release, reproduction steps, impact and a suggested mitigation if known. Remove live secrets and personal information. Do not open a public issue with exploit details. If private reporting is temporarily unavailable, open a public issue requesting a confidential contact without disclosing the vulnerability.
 
-## Reporting a Vulnerability
+Maintainers aim to acknowledge reports within 14 days, investigate promptly and coordinate disclosure with the reporter. Critical confirmed vulnerabilities receive priority. Confirmed exploitable medium-or-higher issues should be corrected within 60 days of confirmation. Coordinate normal public disclosure with a fix or effective mitigation. If active exploitation or another urgent risk requires earlier warning, promptly publish the affected scope and available protective steps while remediation continues. Release notes should identify any assigned CVE or equivalent advisory identifier for fixes. These are maintenance policies, not claims about historical response times.
 
-If you discover a security vulnerability, please:
+## Supported code
 
-1. **Do NOT** open a public issue
-2. Email the maintainers directly or use GitHub's private vulnerability reporting
-3. Include:
-   - Description of the vulnerability
-   - Steps to reproduce
-   - Potential impact
-   - Suggested fix (if any)
+Security fixes are developed on the current default branch and released through the repository's normal delivery process. Older releases are not guaranteed backports; reproduce against the current code where practical and include the original affected version in the report. A prerelease or development build is not a promise of production or hardware acceptance.
 
-## Security Considerations
+## Trust boundaries
 
-This project runs on Venus OS with access to:
+The runtime consumes MQTT SENSOR and availability messages. Restrict publication to the intended meters, require broker authentication and isolate plaintext MQTT where used. Stale, retained or offline data must not be presented as fresh production measurements.
 
-- Tasmota devices via HTTP
-- D-Bus (Victron system)
+## Secure development and delivery
 
-### Recommendations
+Validate external values at trust boundaries, reject unsupported or malformed commands, avoid shell interpolation, preserve certificate verification, and use maintained cryptographic libraries rather than custom cryptography. Apply least privilege to service accounts, repository tokens and filesystem permissions. Follow [CONTRIBUTING.md](CONTRIBUTING.md) for validation and review.
 
-1. **Tasmota**: Enable web authentication on Tasmota devices
-2. **Network**: Run on a trusted local network
-3. **Firewall**: Restrict access to Tasmota devices
+Obtain source and published artifacts through the repository's HTTPS URLs. Verify published checksums or provenance when provided, over an authenticated channel. Keep local configuration, credentials and private keys out of source control and logs. Report suspected exposure through the private channel so credentials can be revoked and replaced; deleting a file alone does not revoke it.
 
-## Known Limitations
+[OpenSSF evidence and remaining verification](docs/openssf-evidence.md) is maintained separately from this policy.
 
-- HTTP polling without authentication by default
-- Designed for trusted home networks only
+## Review and reporter credit
+
+The [security assurance case](docs/security-assurance.md) documents the current architecture, assumptions and evidence. Reassess it when security-relevant behavior changes. Credit vulnerability reporters in the advisory or release notes with their consent; honor requests for anonymity and coordinate disclosure before publishing identifying details.

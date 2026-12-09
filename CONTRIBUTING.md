@@ -1,66 +1,61 @@
 # Contributing to dbus-tasmota-pv
 
-Thank you for your interest in contributing!
+Publishes Tasmota MQTT power measurements as a Victron D-Bus PV inverter.
 
-## How to Contribute
+## Reports and discussion
 
-### Reporting Bugs
+Use [GitHub Issues](https://github.com/victron-venus/dbus-tasmota-pv/issues) for bugs, enhancements and design discussion. Search existing reports first. English reports and pull requests are welcome. Include the version or commit, platform, sanitized configuration, reproduction steps, expected behavior and actual behavior. Do not include credentials, personal data or private capture files. Use [SECURITY.md](SECURITY.md) for confidential vulnerability reports.
 
-1. Check existing [issues](https://github.com/victron-venus/dbus-tasmota-pv/issues) to avoid duplicates
-2. Use the bug report template
-3. Include:
-   - Venus OS version
-   - Tasmota firmware version
-   - Smart plug model
-   - Network configuration
-   - Relevant logs
+## Proposing a change
 
-### Suggesting Features
+1. Fork or clone the repository over HTTPS and create a topic branch from the default branch.
+2. Keep the change focused and explain the problem and observable behavior in a pull request.
+3. Follow the existing language style and checked-in formatter/linter configuration. Resolve new warnings; explain any narrowly scoped exception with evidence.
+4. Add automated tests for major new functionality and regression tests for corrected bugs. Cover rejected input, unavailable dependencies and relevant failure paths as well as successful input.
+5. Update user-facing configuration/interface documentation and release notes for changed behavior. Record upgrade impact and any public vulnerability identifier when applicable.
+6. Report the exact checks run, their results and any checks that were not run. Wait for required CI and reviewer approval before merging.
 
-1. Open a feature request issue
-2. Describe the use case
-3. Explain why it would benefit others
+Contributions must be compatible with [LICENSE](LICENSE). Preserve third-party copyright and license notices; do not copy code without compatible redistribution rights.
 
-### Pull Requests
+## Local validation
 
-1. Fork the repository
-2. Create a feature branch: `git checkout -b feature/my-feature`
-3. Make your changes
-4. Test on actual Venus OS hardware if possible
-5. Run linter: `ruff check .`
-6. Commit with clear messages
-7. Push and create a Pull Request
+### Dependency updates
 
-### Code Style
+Dependabot uses the [`uv` ecosystem](https://docs.github.com/en/code-security/reference/supply-chain-security/supported-ecosystems-and-repositories)
+so an update includes both `pyproject.toml` and `uv.lock`. Keep those files in the
+same pull request. For a manual update, change the intended constraint and run
+`uv lock --python 3.12.13 --upgrade-package PACKAGE==VERSION`; inspect the diff
+for unrelated upgrades. Run `uv lock --check --python 3.12.13` before the local
+validation below. Installation uses `--locked` and must fail if the manifest and
+lock disagree; CI does not rewrite the lock.
 
-- Follow PEP 8
-- Use meaningful variable names
-- Add comments for complex logic
-- Keep functions focused and small
+Install local test dependencies with `bash scripts/ci.sh --install`, then run `bash scripts/ci.sh`. The script is the authoritative local entry point for the checks and tool versions; inspect it and the checked-in dependency manifests before installing prerequisites. Use an isolated development environment.
 
-### Testing
-
-- Test with actual Tasmota devices
-- Verify HTTP polling works
-- Check D-Bus service registration
-- Verify PV data appears in VRM Portal / GUI
-
-## Development Setup
+For the shared Python checks, use uv 0.12.18 and the checked-in lock without resolving newer packages:
 
 ```bash
-# Clone
-git clone https://github.com/victron-venus/dbus-tasmota-pv.git
-cd dbus-tasmota-pv
-
-# Test locally
-python3 dbus-tasmota-pv.py --devices 192.168.1.100:40
+uv sync --locked --only-group build --no-install-workspace --no-install-local --no-build --python 3.12.13
+uv sync --locked --extra dev --group build --no-build-isolation --python 3.12.13
+.venv/bin/python -m ruff check .
+.venv/bin/python -m ruff format --check .
+.venv/bin/python -m pytest --cov=. --cov-report=term-missing --cov-fail-under=60
 ```
 
-## Questions?
+The `build` group installs wheel-only build tools before the local package is built without an isolated dependency resolver. To build a wheel with that environment, run `.venv/bin/python -m build --no-isolation --wheel`.
 
-- Open a [Discussion](https://github.com/victron-venus/dbus-tasmota-pv/discussions)
-- Ask on [Victron Community](https://community.victronenergy.com/)
+The real Bandit discovery tests also run in the separate security-gate environment, which installs its pinned scanner; the Python test environment alone does not replace that gate.
 
-## License
+Automated tests use mocks or controlled fixtures where available. A passing unit test does not establish hardware safety. Describe any physical-device test separately, including firmware, configuration and expected rollback. Never run installation, deployment, Terraform apply or actuator commands merely to validate a documentation change.
 
-By contributing, you agree that your contributions will be licensed under the MIT License.
+## Source and interfaces
+
+- [dbus-tasmota-pv.py](dbus-tasmota-pv.py)
+- [tasmota_settings.py](tasmota_settings.py)
+
+See [README.md](README.md) for acquisition, configuration and usage, and [the evidence index](docs/openssf-evidence.md) for the public development-process references.
+
+## Review and evidence requirements
+
+Apply these test and documentation requirements to every nontrivial change, including maintainer changes. Record a regression test for each corrected bug unless the PR explains why an automated regression is infeasible and documents a repeatable manual check. New major functionality must have automated tests. Review the tests themselves, not only a reported percentage. Keep architecture, configuration, interface and security documentation synchronized with the code.
+
+Follow [governance](GOVERNANCE.md) and the [code of conduct](CODE_OF_CONDUCT.md). Do not claim hardware acceptance from mocks, GitHub security status from a workflow name, or signed artifacts from checksums alone. See [quality and build evidence](docs/quality-and-build.md).
