@@ -51,7 +51,7 @@ wheels = [
 
 [[package]]
 name = "dbus-tasmota-pv"
-version = "3.1.7"
+version = "0.0.0+state"
 source = { editable = "." }
 dependencies = [
     { name = "paho-mqtt" },
