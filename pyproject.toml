@@ -45,6 +45,17 @@ ignore = [
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 
+# The vendored release engine is generated from venus-os-ci-toolkit and is
+# exercised by its own suite in the release-contracts job; measuring it here
+# would report the toolkit's coverage under this package's name. Everything
+# below is reached from tests/test_package.py's version assertion.
+[tool.coverage.run]
+omit = [
+  "scripts/async_process.py",
+  "scripts/release_control.py",
+  "scripts/version_plan.py",
+]
+
 # Install wheel-only build tools before building the local package without build isolation.
 [dependency-groups]
 build = ["build==1.6.1", "setuptools==84.2.1", "wheel==0.48.0"]
