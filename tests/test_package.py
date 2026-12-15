@@ -5,6 +5,7 @@ import hashlib
 import json
 import os
 import runpy
+import shutil
 
 # Reviewed test harness: fixed commands and isolated fixture paths; no shell interpolation.
 import subprocess  # nosec B404
@@ -12,10 +13,30 @@ import sys
 import tarfile
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+
+import version_plan
+
+
+def stamped_tree(root, destination):
+    """Copy the release inputs and stamp the tagged identity over the placeholders."""
+    copy = Path(destination) / "tree"
+    shutil.copytree(
+        root,
+        copy,
+        ignore=shutil.ignore_patterns(".git", ".venv*", "__pycache__", "*.pyc", "release-dist"),
+    )
+    policy = json.loads((copy / ".release-policy.json").read_text())
+    authored = (copy / policy["version_state"]["file"]).read_text().strip()
+    version_plan.sync_versions(
+        copy, policy, version_plan.create_plan(authored, "stable", None, "0" * 40, policy)
+    )
+    return copy
+
 
 def test_release_archive_contains_working_service_contract(tmp_path: Path) -> None:
     """Build and unpack the actual release archive, including its launcher."""
-    root = Path(__file__).resolve().parents[1]
+    root = stamped_tree(Path(__file__).resolve().parents[1], tmp_path)
     tag = (root / "version").read_text().strip()
     # Reviewed test harness: fixed commands and isolated fixture paths; no shell interpolation.
     subprocess.run(["bash", str(root / "scripts/build-package.sh"), tag, str(tmp_path)], check=True)  # nosec B603, B607
